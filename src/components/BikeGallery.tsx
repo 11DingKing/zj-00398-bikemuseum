@@ -92,10 +92,7 @@ export default function BikeGallery() {
           {bikeCategories.map((cat) => (
             <button
               key={cat}
-              onClick={() => {
-                setCategory(cat);
-                setSelectedBikeId(null);
-              }}
+              onClick={() => setCategory(cat)}
               className={`px-5 py-2 rounded-full text-sm font-body transition-all duration-300 border flex items-center gap-2 ${
                 selectedCategory === cat
                   ? "bg-gradient-to-r from-rust-500/90 to-copper-500/90 text-parchment border-transparent shadow-lg shadow-copper-500/20"
@@ -217,14 +214,14 @@ export default function BikeGallery() {
 
       {selectedBike && (
         <div
-          className="absolute inset-0 modal-overlay z-50 flex items-center justify-center p-8"
+          className="absolute inset-0 modal-overlay z-[60] flex items-center justify-center p-4 md:p-8"
           onClick={() => setSelectedBikeId(null)}
         >
           <div
-            className="card-industrial rounded-2xl max-w-3xl w-full animate-fade-in-up overflow-hidden"
+            className="card-industrial rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto animate-fade-in-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-72">
+            <div className="relative h-48 md:h-72 flex-shrink-0">
               <MuseumImage
                 src={selectedBike.image}
                 alt={selectedBike.name}

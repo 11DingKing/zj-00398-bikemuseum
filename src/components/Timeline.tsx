@@ -304,14 +304,14 @@ export default function Timeline() {
 
       {selectedNode && (
         <div
-          className="absolute inset-0 modal-overlay z-50 flex items-center justify-center p-8"
+          className="absolute inset-0 modal-overlay z-[60] flex items-center justify-center p-4 md:p-8"
           onClick={() => setYear(null)}
         >
           <div
-            className="card-industrial rounded-xl p-0 max-w-4xl w-full animate-fade-in-up overflow-hidden"
+            className="card-industrial rounded-xl p-0 max-w-4xl w-full max-h-[90vh] overflow-y-auto animate-fade-in-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-56 overflow-hidden">
+            <div className="relative h-40 md:h-56 overflow-hidden flex-shrink-0">
               <MuseumImage
                 src={selectedNode.image}
                 alt={selectedNode.model}

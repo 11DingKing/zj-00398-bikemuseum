@@ -4,18 +4,11 @@ import { useStore, getRouteProgress } from "@/store/useStore";
 import { Map, RotateCcw, CheckCircle2, Circle } from "lucide-react";
 
 export default function TourRoutePanel() {
-  const {
-    activeRouteId,
-    setActiveRoute,
-    visitedTimeline,
-    visitedGifts,
-    visitedBikes,
-    resetTour,
-  } = useStore();
+  const { activeRouteId, setActiveRoute, resetTour } = useStore();
 
   const progress = useMemo(
     () => getRouteProgress(activeRouteId),
-    [activeRouteId, visitedTimeline, visitedGifts, visitedBikes],
+    [activeRouteId],
   );
 
   const activeRoute = tourRoutes.find((r) => r.id === activeRouteId);
@@ -41,10 +34,7 @@ export default function TourRoutePanel() {
       <div className="flex-1 overflow-y-auto px-5 py-1 space-y-2">
         {tourRoutes.map((route) => {
           const isActive = activeRouteId === route.id;
-          const rProgress = useMemo(
-            () => getRouteProgress(route.id),
-            [route.id, visitedTimeline, visitedGifts, visitedBikes],
-          );
+          const rProgress = getRouteProgress(route.id);
 
           return (
             <button

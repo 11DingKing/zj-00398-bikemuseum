@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { nationalGiftData, regions, tourRoutes } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
 import MuseumImage from "@/components/MuseumImage";
@@ -9,11 +9,12 @@ export default function NationalGift() {
   const {
     selectedRegion,
     setRegion,
+    selectedGift,
+    setSelectedGift,
     activeRouteId,
     visitedGifts,
     markGiftVisited,
   } = useStore();
-  const [selectedGift, setSelectedGift] = useState<string | null>(null);
 
   const activeRoute = useMemo(
     () => tourRoutes.find((r) => r.id === activeRouteId),
@@ -53,10 +54,7 @@ export default function NationalGift() {
           {regions.map((region) => (
             <button
               key={region}
-              onClick={() => {
-                setRegion(region);
-                setSelectedGift(null);
-              }}
+              onClick={() => setRegion(region)}
               className={`px-3 py-1.5 rounded-full text-xs font-body transition-all duration-300 border relative overflow-hidden ${
                 selectedRegion === region
                   ? "bg-gradient-to-r from-rust-500 to-copper-500 text-parchment border-transparent shadow-lg shadow-rust-500/20"
@@ -182,14 +180,14 @@ export default function NationalGift() {
 
       {selectedGiftData && (
         <div
-          className="absolute inset-0 modal-overlay z-50 flex items-center justify-center p-6"
+          className="absolute inset-0 modal-overlay z-[60] flex items-center justify-center p-4 md:p-6"
           onClick={() => setSelectedGift(null)}
         >
           <div
-            className="card-industrial rounded-xl max-w-md w-full animate-fade-in-up overflow-hidden"
+            className="card-industrial rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto animate-fade-in-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-52">
+            <div className="relative h-40 md:h-52 flex-shrink-0">
               <MuseumImage
                 src={selectedGiftData.image}
                 alt={selectedGiftData.model}

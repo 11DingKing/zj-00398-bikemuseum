@@ -15,7 +15,9 @@ function loadPersisted(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
-  } catch {}
+  } catch {
+    /* ignore */
+  }
   return {
     activeRouteId: null,
     favorites: [],
@@ -28,7 +30,9 @@ function loadPersisted(): PersistedState {
 function persist(state: PersistedState) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {}
+  } catch {
+    /* ignore */
+  }
 }
 
 interface MuseumState {
@@ -36,6 +40,7 @@ interface MuseumState {
   selectedRegion: string;
   selectedCategory: string;
   selectedBikeId: string | null;
+  selectedGift: string | null;
   activeRouteId: string | null;
   favorites: string[];
   visitedTimeline: string[];
@@ -45,10 +50,12 @@ interface MuseumState {
   setRegion: (region: string) => void;
   setCategory: (category: string) => void;
   setSelectedBikeId: (id: string | null) => void;
+  setSelectedGift: (id: string | null) => void;
   setActiveRoute: (routeId: string | null) => void;
   toggleFavorite: (bikeId: string) => void;
   markGiftVisited: (giftId: string) => void;
   markBikeVisited: (bikeId: string) => void;
+  resetViewState: () => void;
   resetTour: () => void;
 }
 
@@ -59,6 +66,7 @@ export const useStore = create<MuseumState>((set, get) => ({
   selectedRegion: "亚洲",
   selectedCategory: "二八大杠",
   selectedBikeId: null,
+  selectedGift: null,
   activeRouteId: initial.activeRouteId,
   favorites: initial.favorites,
   visitedTimeline: initial.visitedTimeline,
@@ -66,7 +74,7 @@ export const useStore = create<MuseumState>((set, get) => ({
   visitedBikes: initial.visitedBikes,
 
   setYear: (year) => {
-    set({ selectedYear: year });
+    set({ selectedYear: year, selectedGift: null, selectedBikeId: null });
     if (year) {
       const state = get();
       if (!state.visitedTimeline.includes(year)) {
@@ -83,12 +91,21 @@ export const useStore = create<MuseumState>((set, get) => ({
     }
   },
 
-  setRegion: (region) => set({ selectedRegion: region }),
-  setCategory: (category) => set({ selectedCategory: category }),
-  setSelectedBikeId: (id) => set({ selectedBikeId: id }),
+  setRegion: (region) => set({ selectedRegion: region, selectedGift: null }),
+  setCategory: (category) =>
+    set({ selectedCategory: category, selectedBikeId: null }),
+  setSelectedBikeId: (id) =>
+    set({ selectedBikeId: id, selectedYear: null, selectedGift: null }),
+  setSelectedGift: (id) =>
+    set({ selectedGift: id, selectedYear: null, selectedBikeId: null }),
 
   setActiveRoute: (routeId) => {
-    set({ activeRouteId: routeId, selectedYear: null });
+    set({
+      activeRouteId: routeId,
+      selectedYear: null,
+      selectedGift: null,
+      selectedBikeId: null,
+    });
     const state = get();
     persist({
       activeRouteId: routeId,
@@ -96,6 +113,16 @@ export const useStore = create<MuseumState>((set, get) => ({
       visitedTimeline: state.visitedTimeline,
       visitedGifts: state.visitedGifts,
       visitedBikes: state.visitedBikes,
+    });
+  },
+
+  resetViewState: () => {
+    set({
+      selectedYear: null,
+      selectedRegion: "亚洲",
+      selectedCategory: "二八大杠",
+      selectedBikeId: null,
+      selectedGift: null,
     });
   },
 

@@ -1,6 +1,6 @@
 import { bikeModelData } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
-import { Heart, X, Bike } from "lucide-react";
+import { Heart, X } from "lucide-react";
 
 export default function FavoritesPanel() {
   const { favorites, toggleFavorite, setSelectedBikeId } = useStore();

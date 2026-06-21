@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { metricData, tourRoutes } from "@/data/museumData";
 import { useStore, getRouteProgress } from "@/store/useStore";
-import { Factory, Bike, Gift, Cpu, Map, Heart } from "lucide-react";
+import { Factory, Bike, Gift, Cpu, Map } from "lucide-react";
 
 const iconMap: Record<string, React.ReactNode> = {
   production: <Factory size={22} className="text-copper-400" />,
@@ -82,13 +82,7 @@ function AnimatedNumber({
 }
 
 export default function MetricPanel() {
-  const {
-    activeRouteId,
-    favorites,
-    visitedTimeline,
-    visitedGifts,
-    visitedBikes,
-  } = useStore();
+  const { activeRouteId, favorites } = useStore();
 
   const activeRoute = useMemo(
     () => tourRoutes.find((r) => r.id === activeRouteId),
@@ -97,7 +91,7 @@ export default function MetricPanel() {
 
   const progress = useMemo(
     () => getRouteProgress(activeRouteId),
-    [activeRouteId, visitedTimeline, visitedGifts, visitedBikes],
+    [activeRouteId],
   );
 
   return (
