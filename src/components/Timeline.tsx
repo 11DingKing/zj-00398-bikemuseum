@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { timelineData } from "@/data/museumData";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { timelineData, tourRoutes } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
 import {
   X,
@@ -8,13 +8,23 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  CheckCircle2,
 } from "lucide-react";
 
 export default function Timeline() {
-  const { selectedYear, setYear } = useStore();
+  const { selectedYear, setYear, activeRouteId, visitedTimeline } = useStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const nodeRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const [hoveredYear, setHoveredYear] = useState<string | null>(null);
+
+  const activeRoute = useMemo(
+    () => tourRoutes.find((r) => r.id === activeRouteId),
+    [activeRouteId],
+  );
+  const routeYears = useMemo(
+    () => (activeRoute ? activeRoute.timelineYears : []),
+    [activeRoute],
+  );
 
   useEffect(() => {
     if (selectedYear && nodeRef.current.has(selectedYear)) {
@@ -53,6 +63,24 @@ export default function Timeline() {
           <p className="text-xs text-industry-400 font-body tracking-[0.2em]">
             点击年份节点 · 探索代表车型 · 工艺突破 · 社会记忆
           </p>
+          {activeRoute && (
+            <div
+              className="mt-2 flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-body animate-fade-in"
+              style={{
+                background: `${activeRoute.color}15`,
+                border: `1px solid ${activeRoute.color}30`,
+                color: `${activeRoute.color}`,
+              }}
+            >
+              <span>{activeRoute.icon}</span>
+              <span>当前路线：{activeRoute.name}</span>
+              <span className="text-industry-400">
+                · 已看{" "}
+                {routeYears.filter((y) => visitedTimeline.includes(y)).length}/
+                {routeYears.length}
+              </span>
+            </div>
+          )}
         </div>
         <div className="flex justify-end gap-2 -mt-10 relative z-10">
           <button
@@ -90,14 +118,23 @@ export default function Timeline() {
             {timelineData.map((node, idx) => {
               const isActive = selectedYear === node.year;
               const isHovered = hoveredYear === node.year;
+              const isInRoute = routeYears.includes(node.year);
+              const isVisited = visitedTimeline.includes(node.year);
+              const isRouteActive = activeRouteId !== null;
+
+              const dimmed = isRouteActive && !isInRoute;
+
               return (
                 <div
                   key={node.year}
                   ref={(el) => {
                     if (el) nodeRef.current.set(node.year, el);
                   }}
-                  className="flex flex-col items-center cursor-pointer group relative"
-                  style={{ animationDelay: `${idx * 80}ms` }}
+                  className="flex flex-col items-center cursor-pointer group relative transition-opacity duration-500"
+                  style={{
+                    animationDelay: `${idx * 80}ms`,
+                    opacity: dimmed ? 0.3 : 1,
+                  }}
                   onClick={() => setYear(isActive ? null : node.year)}
                   onMouseEnter={() => setHoveredYear(node.year)}
                   onMouseLeave={() => setHoveredYear(null)}
@@ -109,12 +146,54 @@ export default function Timeline() {
                         : "opacity-0 translate-y-2"
                     }`}
                   >
-                    <div className="card-industrial rounded px-3 py-1.5 whitespace-nowrap">
-                      <p className="font-display text-xs text-copper-300 text-center">
-                        {node.title}
-                      </p>
+                    <div
+                      className="rounded px-3 py-1.5 whitespace-nowrap"
+                      style={{
+                        background: isInRoute
+                          ? `linear-gradient(145deg, ${activeRoute?.color}20, rgba(42,42,42,0.95))`
+                          : undefined,
+                        border: isInRoute
+                          ? `1px solid ${activeRoute?.color}30`
+                          : undefined,
+                      }}
+                    >
+                      {!isInRoute && (
+                        <div className="card-industrial rounded px-3 py-1.5">
+                          <p className="font-display text-xs text-copper-300 text-center">
+                            {node.title}
+                          </p>
+                        </div>
+                      )}
+                      {isInRoute && (
+                        <p
+                          className="font-display text-xs text-center"
+                          style={{ color: activeRoute?.color }}
+                        >
+                          {node.title}
+                        </p>
+                      )}
                     </div>
-                    <div className="w-2 h-2 bg-industry-700 border-r border-b border-copper-400/30 rotate-45 mx-auto -mt-1" />
+                    <div
+                      className={`w-2 h-2 mx-auto -mt-1 rotate-45`}
+                      style={{
+                        background: isInRoute
+                          ? `${activeRoute?.color}40`
+                          : undefined,
+                        borderRight: isInRoute
+                          ? `1px solid ${activeRoute?.color}30`
+                          : undefined,
+                        borderBottom: isInRoute
+                          ? `1px solid ${activeRoute?.color}30`
+                          : undefined,
+                        ...(isInRoute
+                          ? {}
+                          : {
+                              backgroundColor: "rgba(35,35,35,1)",
+                              borderRight: "1px solid rgba(196,149,106,0.3)",
+                              borderBottom: "1px solid rgba(196,149,106,0.3)",
+                            }),
+                      }}
+                    />
                   </div>
 
                   <div className="relative">
@@ -127,8 +206,9 @@ export default function Timeline() {
                             : "scale-100 opacity-0"
                       }`}
                       style={{
-                        background:
-                          "radial-gradient(circle, rgba(196,149,106,0.4) 0%, transparent 70%)",
+                        background: isInRoute
+                          ? `radial-gradient(circle, ${activeRoute?.color}66 0%, transparent 70%)`
+                          : "radial-gradient(circle, rgba(196,149,106,0.4) 0%, transparent 70%)",
                       }}
                     />
                     <div
@@ -137,32 +217,72 @@ export default function Timeline() {
                           ? "scale-125 ring-2 ring-copper-300/70 ring-offset-2 ring-offset-industry-800"
                           : "group-hover:scale-115 group-hover:ring-1 group-hover:ring-copper-400/50"
                       }`}
+                      style={
+                        isInRoute && !isActive
+                          ? {
+                              boxShadow: `0 0 15px ${activeRoute?.color}30, 0 0 30px ${activeRoute?.color}15`,
+                              borderColor: `${activeRoute?.color}60`,
+                            }
+                          : undefined
+                      }
                     >
                       <span className="font-display text-parchment text-base font-bold tracking-wider">
                         {node.year.slice(2)}
                       </span>
+                      {isInRoute && isVisited && !isActive && (
+                        <CheckCircle2
+                          size={12}
+                          className="absolute -top-1 -right-1"
+                          style={{ color: activeRoute?.color }}
+                        />
+                      )}
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1 mt-3">
                     <div
                       className={`w-1 h-1 rounded-full transition-colors duration-300 ${
-                        isActive ? "bg-copper-400" : "bg-industry-500"
+                        isActive
+                          ? "bg-copper-400"
+                          : isInRoute
+                            ? ""
+                            : "bg-industry-500"
                       }`}
+                      style={
+                        isInRoute && !isActive
+                          ? { backgroundColor: activeRoute?.color }
+                          : undefined
+                      }
                     />
                     <span
                       className={`text-xs font-body transition-colors duration-300 ${
                         isActive
                           ? "text-copper-300 font-semibold"
-                          : "text-industry-400"
+                          : isInRoute
+                            ? "font-semibold"
+                            : "text-industry-400"
                       }`}
+                      style={
+                        isInRoute && !isActive
+                          ? { color: activeRoute?.color }
+                          : undefined
+                      }
                     >
                       {node.year}
                     </span>
                     <div
                       className={`w-1 h-1 rounded-full transition-colors duration-300 ${
-                        isActive ? "bg-copper-400" : "bg-industry-500"
+                        isActive
+                          ? "bg-copper-400"
+                          : isInRoute
+                            ? ""
+                            : "bg-industry-500"
                       }`}
+                      style={
+                        isInRoute && !isActive
+                          ? { backgroundColor: activeRoute?.color }
+                          : undefined
+                      }
                     />
                   </div>
                 </div>

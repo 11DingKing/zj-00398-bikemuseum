@@ -2,8 +2,19 @@ import Timeline from "@/components/Timeline";
 import NationalGift from "@/components/NationalGift";
 import MetricPanel from "@/components/MetricPanel";
 import GearDecoration from "@/components/GearDecoration";
+import TourRoutePanel from "@/components/TourRoutePanel";
+import FavoritesPanel from "@/components/FavoritesPanel";
+import { useStore } from "@/store/useStore";
+import { tourRoutes } from "@/data/museumData";
+import { useMemo } from "react";
 
 export default function Home() {
+  const { activeRouteId } = useStore();
+  const activeRoute = useMemo(
+    () => tourRoutes.find((r) => r.id === activeRouteId),
+    [activeRouteId],
+  );
+
   return (
     <div className="relative h-screen w-screen overflow-hidden texture-paper vignette">
       <GearDecoration />
@@ -29,6 +40,21 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-6">
+          {activeRoute && (
+            <div
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-body animate-fade-in"
+              style={{
+                background: `${activeRoute.color}15`,
+                border: `1px solid ${activeRoute.color}30`,
+              }}
+            >
+              <span>{activeRoute.icon}</span>
+              <span style={{ color: activeRoute.color }}>
+                {activeRoute.name}
+              </span>
+              <span className="text-industry-400">路线进行中</span>
+            </div>
+          )}
           <div className="text-right">
             <p className="font-display text-lg text-copper-300 tracking-wider">
               1950 — 至今
@@ -50,6 +76,11 @@ export default function Home() {
       </header>
 
       <main className="relative z-10 flex h-[calc(100vh-68px)]">
+        <aside className="w-72 flex-shrink-0 border-r border-copper-400/10 overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-copper-400/20 to-transparent" />
+          <TourRoutePanel />
+        </aside>
+
         <aside className="w-80 flex-shrink-0 border-r border-copper-400/10 overflow-hidden relative">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-copper-400/20 to-transparent" />
           <NationalGift />
@@ -59,9 +90,14 @@ export default function Home() {
           <Timeline />
         </section>
 
-        <aside className="w-72 flex-shrink-0 border-l border-copper-400/10 overflow-hidden relative">
+        <aside className="w-72 flex-shrink-0 border-l border-copper-400/10 overflow-hidden relative flex flex-col">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-copper-400/20 to-transparent" />
-          <MetricPanel />
+          <div className="flex-1 overflow-hidden">
+            <MetricPanel />
+          </div>
+          <div className="border-t border-copper-400/10 h-48 flex-shrink-0 overflow-hidden">
+            <FavoritesPanel />
+          </div>
         </aside>
       </main>
 

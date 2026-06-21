@@ -1,14 +1,34 @@
-import { useState } from "react";
-import { nationalGiftData, regions, type Region } from "@/data/museumData";
+import { useState, useMemo } from "react";
+import { nationalGiftData, regions, tourRoutes } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
-import { Gift, MapPin, Sparkles, X } from "lucide-react";
+import { Gift, MapPin, Sparkles, X, CheckCircle2 } from "lucide-react";
 
 export default function NationalGift() {
-  const { selectedRegion, setRegion } = useStore();
-  const filtered = nationalGiftData.filter((g) => g.region === selectedRegion);
+  const {
+    selectedRegion,
+    setRegion,
+    activeRouteId,
+    visitedGifts,
+    markGiftVisited,
+  } = useStore();
   const [selectedGift, setSelectedGift] = useState<string | null>(null);
 
+  const activeRoute = useMemo(
+    () => tourRoutes.find((r) => r.id === activeRouteId),
+    [activeRouteId],
+  );
+  const routeGiftIds = useMemo(
+    () => (activeRoute ? activeRoute.giftIds : []),
+    [activeRoute],
+  );
+
+  const filtered = nationalGiftData.filter((g) => g.region === selectedRegion);
   const selectedGiftData = nationalGiftData.find((g) => g.id === selectedGift);
+
+  const handleGiftClick = (giftId: string) => {
+    setSelectedGift(giftId);
+    markGiftVisited(giftId);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -45,60 +65,117 @@ export default function NationalGift() {
             </button>
           ))}
         </div>
+
+        {activeRoute && routeGiftIds.length > 0 && (
+          <div
+            className="mt-2 flex items-center gap-2 px-2.5 py-1 rounded-full text-[10px] font-body animate-fade-in"
+            style={{
+              background: `${activeRoute.color}12`,
+              border: `1px solid ${activeRoute.color}25`,
+              color: activeRoute.color,
+            }}
+          >
+            <span>{activeRoute.icon}</span>
+            <span>
+              路线含{" "}
+              {filtered.filter((g) => routeGiftIds.includes(g.id)).length}{" "}
+              件国礼
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-2 space-y-3 pr-3">
-        {filtered.map((gift, idx) => (
-          <div
-            key={gift.id}
-            className="card-industrial rounded-lg overflow-hidden transition-all duration-500 cursor-pointer group hover:border-copper-400/50 hover:shadow-lg hover:shadow-copper-400/10"
-            style={{ animationDelay: `${idx * 100}ms` }}
-            onClick={() => setSelectedGift(gift.id)}
-          >
-            <div className="relative h-32 overflow-hidden">
-              <img
-                src={gift.image}
-                alt={gift.model}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/40 to-transparent" />
-              <div className="absolute top-2 right-2">
-                <div className="w-6 h-6 rounded-full bg-copper-400/20 backdrop-blur-sm flex items-center justify-center">
-                  <Sparkles size={12} className="text-copper-300" />
-                </div>
-              </div>
-              <div className="absolute bottom-2 left-3 right-3">
-                <div className="flex items-center gap-1.5">
-                  <MapPin size={12} className="text-rust-400 flex-shrink-0" />
-                  <span className="font-display text-xs text-parchment">
-                    {gift.country} · {gift.recipient}
-                  </span>
-                </div>
-              </div>
-            </div>
+        {filtered.map((gift, idx) => {
+          const isInRoute = routeGiftIds.includes(gift.id);
+          const isVisited = visitedGifts.includes(gift.id);
+          const dimmed = activeRouteId !== null && !isInRoute;
 
-            <div className="p-3">
-              <p className="font-display text-sm text-copper-300 mb-2 leading-tight">
-                {gift.model}
-              </p>
-              <div className="space-y-1.5">
-                <p className="text-[11px] text-industry-300 font-body leading-relaxed">
-                  <span className="text-copper-400 font-medium">
-                    车身元素：
-                  </span>
-                  {gift.element.length > 25
-                    ? gift.element.slice(0, 25) + "…"
-                    : gift.element}
+          return (
+            <div
+              key={gift.id}
+              className={`rounded-lg overflow-hidden transition-all duration-500 cursor-pointer group hover:border-copper-400/50 hover:shadow-lg hover:shadow-copper-400/10 relative ${
+                dimmed ? "opacity-30" : ""
+              }`}
+              style={{
+                background: isInRoute
+                  ? `linear-gradient(145deg, ${activeRoute?.color}10, rgba(42,42,42,0.9) 40%)`
+                  : undefined,
+                border: isInRoute
+                  ? `1px solid ${activeRoute?.color}30`
+                  : "1px solid rgba(196,149,106,0.15)",
+                animationDelay: `${idx * 100}ms`,
+              }}
+              onClick={() => handleGiftClick(gift.id)}
+            >
+              {isInRoute && (
+                <div
+                  className="absolute top-0 left-0 right-0 h-0.5"
+                  style={{
+                    background: `linear-gradient(90deg, transparent, ${activeRoute?.color}60, transparent)`,
+                  }}
+                />
+              )}
+              <div className="relative h-32 overflow-hidden">
+                <img
+                  src={gift.image}
+                  alt={gift.model}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/40 to-transparent" />
+                <div className="absolute top-2 right-2 flex items-center gap-1">
+                  {isInRoute && isVisited && (
+                    <div
+                      className="w-6 h-6 rounded-full backdrop-blur-sm flex items-center justify-center"
+                      style={{ background: `${activeRoute?.color}30` }}
+                    >
+                      <CheckCircle2
+                        size={12}
+                        style={{ color: activeRoute?.color }}
+                      />
+                    </div>
+                  )}
+                  {!isVisited && (
+                    <div className="w-6 h-6 rounded-full bg-copper-400/20 backdrop-blur-sm flex items-center justify-center">
+                      <Sparkles size={12} className="text-copper-300" />
+                    </div>
+                  )}
+                </div>
+                <div className="absolute bottom-2 left-3 right-3">
+                  <div className="flex items-center gap-1.5">
+                    <MapPin size={12} className="text-rust-400 flex-shrink-0" />
+                    <span className="font-display text-xs text-parchment">
+                      {gift.country} · {gift.recipient}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3">
+                <p className="font-display text-sm text-copper-300 mb-2 leading-tight">
+                  {gift.model}
                 </p>
-                <p className="text-[11px] text-industry-400 font-body leading-relaxed line-clamp-2">
-                  <span className="text-copper-400/80 font-medium">寓意：</span>
-                  {gift.meaning}
-                </p>
+                <div className="space-y-1.5">
+                  <p className="text-[11px] text-industry-300 font-body leading-relaxed">
+                    <span className="text-copper-400 font-medium">
+                      车身元素：
+                    </span>
+                    {gift.element.length > 25
+                      ? gift.element.slice(0, 25) + "…"
+                      : gift.element}
+                  </p>
+                  <p className="text-[11px] text-industry-400 font-body leading-relaxed line-clamp-2">
+                    <span className="text-copper-400/80 font-medium">
+                      寓意：
+                    </span>
+                    {gift.meaning}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {selectedGiftData && (

@@ -443,6 +443,65 @@ export const bikeModelData: BikeModel[] = [
   },
 ];
 
+export interface TourRoute {
+  id: string;
+  name: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+  description: string;
+  timelineYears: string[];
+  giftIds: string[];
+  bikeIds: string[];
+}
+
+export const tourRoutes: TourRoute[] = [
+  {
+    id: "industrial",
+    name: "工业记忆",
+    subtitle: "INDUSTRIAL MEMORY",
+    icon: "🏭",
+    color: "#8B2500",
+    description: "从新中国第一辆自行车到百万产能，重温飞鸽的工业崛起之路",
+    timelineYears: ["1950", "1955", "1960", "1965", "1970", "1978"],
+    giftIds: ["ng5", "ng6"],
+    bikeIds: ["b1", "b2", "b3", "b4"],
+  },
+  {
+    id: "diplomacy",
+    name: "国礼外交",
+    subtitle: "DIPLOMATIC GIFTS",
+    icon: "🕊️",
+    color: "#C4956A",
+    description: "轮上国宝走向世界，飞鸽如何以车传情、连接文明",
+    timelineYears: ["1970", "1985"],
+    giftIds: ["ng1", "ng2", "ng3", "ng4", "ng5", "ng6", "ng7", "ng8"],
+    bikeIds: ["b13", "b14", "b15", "b16"],
+  },
+  {
+    id: "classic",
+    name: "经典车型",
+    subtitle: "CLASSIC MODELS",
+    icon: "🚲",
+    color: "#4A6741",
+    description: "从二八大杠到碳纤公路，跨越七十载的车型演变长卷",
+    timelineYears: ["1960", "1990", "1998", "2005", "2012"],
+    giftIds: ["ng1", "ng3"],
+    bikeIds: ["b1", "b4", "b5", "b9", "b13"],
+  },
+  {
+    id: "smart",
+    name: "智能骑行",
+    subtitle: "SMART RIDING",
+    icon: "⚡",
+    color: "#3B82F6",
+    description: "碳纤维、电助力、智能互联，探索飞鸽的未来出行方案",
+    timelineYears: ["2012", "2020"],
+    giftIds: ["ng4", "ng8"],
+    bikeIds: ["b5", "b6", "b7", "b8", "b12"],
+  },
+];
+
 export const regions = ["亚洲", "欧洲", "非洲", "美洲"] as const;
 export type Region = (typeof regions)[number];
 

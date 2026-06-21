@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef } from "react";
-import { metricData } from "@/data/museumData";
-import { Factory, Bike, Gift, Cpu } from "lucide-react";
+import { useEffect, useState, useRef, useMemo } from "react";
+import { metricData, tourRoutes } from "@/data/museumData";
+import { useStore, getRouteProgress } from "@/store/useStore";
+import { Factory, Bike, Gift, Cpu, Map, Heart } from "lucide-react";
 
 const iconMap: Record<string, React.ReactNode> = {
   production: <Factory size={22} className="text-copper-400" />,
@@ -81,6 +82,24 @@ function AnimatedNumber({
 }
 
 export default function MetricPanel() {
+  const {
+    activeRouteId,
+    favorites,
+    visitedTimeline,
+    visitedGifts,
+    visitedBikes,
+  } = useStore();
+
+  const activeRoute = useMemo(
+    () => tourRoutes.find((r) => r.id === activeRouteId),
+    [activeRouteId],
+  );
+
+  const progress = useMemo(
+    () => getRouteProgress(activeRouteId),
+    [activeRouteId, visitedTimeline, visitedGifts, visitedBikes],
+  );
+
   return (
     <div className="flex flex-col h-full">
       <div className="px-5 pt-5 pb-3">
@@ -94,6 +113,55 @@ export default function MetricPanel() {
           飞鸽七十载 · 匠造成果一览
         </p>
       </div>
+
+      {activeRoute && (
+        <div className="px-5 pb-3 animate-fade-in">
+          <div
+            className="rounded-lg p-4 relative overflow-hidden"
+            style={{
+              background: `linear-gradient(145deg, ${activeRoute.color}12, rgba(42,42,42,0.9) 60%)`,
+              border: `1px solid ${activeRoute.color}25`,
+            }}
+          >
+            <div
+              className="absolute top-0 left-0 right-0 h-0.5"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${activeRoute.color}50, transparent)`,
+              }}
+            />
+            <div className="flex items-center gap-2 mb-3">
+              <Map size={16} style={{ color: activeRoute.color }} />
+              <span
+                className="font-display text-sm"
+                style={{ color: activeRoute.color }}
+              >
+                {activeRoute.name}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-industry-400 font-body mb-2">
+              <span>路线进度</span>
+              <span style={{ color: activeRoute.color }}>
+                {progress.percent}%
+              </span>
+            </div>
+            <div className="h-2 bg-industry-700 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-700 ease-out"
+                style={{
+                  width: `${progress.percent}%`,
+                  background: `linear-gradient(90deg, ${activeRoute.color}cc, ${activeRoute.color})`,
+                }}
+              />
+            </div>
+            <div className="flex items-center justify-between mt-3 text-[9px] text-industry-400 font-body">
+              <span>
+                已看 {progress.visited}/{progress.total} 展项
+              </span>
+              <span>收藏 {favorites.length} 款</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 px-5 py-2 space-y-3 overflow-y-auto">
         {metricData.map((metric, idx) => (

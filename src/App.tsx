@@ -6,9 +6,12 @@ import {
 } from "react-router-dom";
 import Home from "@/pages/Home";
 import Gallery from "@/pages/Gallery";
-import { LayoutGrid, Bike } from "lucide-react";
+import { LayoutGrid, Bike, Heart } from "lucide-react";
+import { useStore } from "@/store/useStore";
 
 export default function App() {
+  const favorites = useStore((s) => s.favorites);
+
   return (
     <Router>
       <div className="relative">
@@ -40,6 +43,11 @@ export default function App() {
           >
             <Bike size={18} />
             <span className="tracking-wider">车型陈列</span>
+            {favorites.length > 0 && (
+              <span className="flex items-center justify-center w-5 h-5 rounded-full bg-rust-500/60 text-[10px] text-parchment font-body">
+                {favorites.length}
+              </span>
+            )}
           </NavLink>
         </nav>
 
