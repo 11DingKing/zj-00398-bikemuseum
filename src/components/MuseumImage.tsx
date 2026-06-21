@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { placeholderSvg } from "@/lib/utils";
 
@@ -20,8 +20,18 @@ export default function MuseumImage({
   const [imgSrc, setImgSrc] = useState(src);
   const [hasError, setHasError] = useState(false);
 
+  useEffect(() => {
+    setImgSrc(src);
+    setHasError(false);
+  }, [src]);
+
   const handleError = () => {
     if (!hasError) {
+      if (import.meta.env.DEV) {
+        console.warn(
+          `[MuseumImage] 图片加载失败，已切换至兜底图：\n  src=${src}\n  alt=${alt}`,
+        );
+      }
       setImgSrc(fallback || placeholderSvg);
       setHasError(true);
     }
