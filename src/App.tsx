@@ -20,34 +20,40 @@ export default function App() {
             to="/"
             end
             className={({ isActive }) =>
-              `flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-body transition-all duration-500 relative overflow-hidden ${
+              `flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-body font-semibold transition-all duration-500 relative overflow-hidden ${
                 isActive
-                  ? "bg-gradient-to-r from-rust-500 to-copper-500 text-parchment font-semibold shadow-lg shadow-rust-500/30"
+                  ? "bg-gradient-to-r from-rust-500 to-copper-500 text-parchment shadow-lg shadow-rust-500/30"
                   : "text-copper-300 hover:text-copper-200 hover:bg-copper-400/10"
               }`
             }
           >
-            <LayoutGrid size={18} />
-            <span className="tracking-wider">展厅导览</span>
+            <LayoutGrid size={18} className="flex-shrink-0" />
+            <span className="tracking-wider inline-block min-w-[64px]">
+              展厅导览
+            </span>
           </NavLink>
           <div className="w-px bg-copper-400/20 mx-1" />
           <NavLink
             to="/gallery"
             className={({ isActive }) =>
-              `flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-body transition-all duration-500 relative overflow-hidden ${
+              `flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-body font-semibold transition-all duration-500 relative overflow-hidden ${
                 isActive
-                  ? "bg-gradient-to-r from-rust-500 to-copper-500 text-parchment font-semibold shadow-lg shadow-rust-500/30"
+                  ? "bg-gradient-to-r from-rust-500 to-copper-500 text-parchment shadow-lg shadow-rust-500/30"
                   : "text-copper-300 hover:text-copper-200 hover:bg-copper-400/10"
               }`
             }
           >
-            <Bike size={18} />
-            <span className="tracking-wider">车型陈列</span>
-            {favorites.length > 0 && (
-              <span className="flex items-center justify-center w-5 h-5 rounded-full bg-rust-500/60 text-[10px] text-parchment font-body">
-                {favorites.length}
-              </span>
-            )}
+            <Bike size={18} className="flex-shrink-0" />
+            <span className="tracking-wider inline-block min-w-[64px]">
+              车型陈列
+            </span>
+            <span className="flex items-center justify-center w-5 h-5 flex-shrink-0">
+              {favorites.length > 0 && (
+                <span className="flex items-center justify-center w-5 h-5 rounded-full bg-rust-500/60 text-[10px] text-parchment font-body">
+                  {favorites.length}
+                </span>
+              )}
+            </span>
           </NavLink>
         </nav>
 

@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { nationalGiftData, regions, tourRoutes } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
+import MuseumImage from "@/components/MuseumImage";
+import { giftPlaceholderSvg } from "@/lib/utils";
 import { Gift, MapPin, Sparkles, X, CheckCircle2 } from "lucide-react";
 
 export default function NationalGift() {
@@ -117,11 +119,11 @@ export default function NationalGift() {
                 />
               )}
               <div className="relative h-32 overflow-hidden">
-                <img
+                <MuseumImage
                   src={gift.image}
                   alt={gift.model}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  loading="lazy"
+                  fallback={giftPlaceholderSvg}
+                  className="transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/40 to-transparent" />
                 <div className="absolute top-2 right-2 flex items-center gap-1">
@@ -188,10 +190,10 @@ export default function NationalGift() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-52">
-              <img
+              <MuseumImage
                 src={selectedGiftData.image}
                 alt={selectedGiftData.model}
-                className="w-full h-full object-cover"
+                fallback={giftPlaceholderSvg}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/30 to-transparent" />
               <button

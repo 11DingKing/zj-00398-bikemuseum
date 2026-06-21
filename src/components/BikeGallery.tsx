@@ -6,6 +6,8 @@ import {
   type BikeCategory,
 } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
+import MuseumImage from "@/components/MuseumImage";
+import { bikePlaceholderSvg } from "@/lib/utils";
 import { X, Bike, Calendar, Layers, Heart, CheckCircle2 } from "lucide-react";
 
 const categoryIcons: Record<BikeCategory, string> = {
@@ -141,11 +143,11 @@ export default function BikeGallery() {
                   />
                 )}
                 <div className="relative h-44 overflow-hidden">
-                  <img
+                  <MuseumImage
                     src={bike.image}
                     alt={bike.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
+                    fallback={bikePlaceholderSvg}
+                    className="transition-transform duration-700 group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-industry-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <div className="absolute top-3 left-3">
@@ -223,11 +225,10 @@ export default function BikeGallery() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-72">
-              <img
+              <MuseumImage
                 src={selectedBike.image}
                 alt={selectedBike.name}
-                className="w-full h-full object-cover"
-                loading="lazy"
+                fallback={bikePlaceholderSvg}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/40 to-transparent" />
               <button

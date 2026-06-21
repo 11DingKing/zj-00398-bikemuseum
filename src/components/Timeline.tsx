@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { timelineData, tourRoutes } from "@/data/museumData";
 import { useStore } from "@/store/useStore";
+import MuseumImage from "@/components/MuseumImage";
 import {
   X,
   Bike,
@@ -10,6 +11,7 @@ import {
   ChevronRight,
   CheckCircle2,
 } from "lucide-react";
+import { placeholderSvg } from "@/lib/utils";
 
 export default function Timeline() {
   const { selectedYear, setYear, activeRouteId, visitedTimeline } = useStore();
@@ -310,11 +312,10 @@ export default function Timeline() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-56 overflow-hidden">
-              <img
+              <MuseumImage
                 src={selectedNode.image}
                 alt={selectedNode.model}
-                className="w-full h-full object-cover"
-                loading="lazy"
+                fallback={placeholderSvg}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-industry-900 via-industry-900/50 to-transparent" />
               <button
